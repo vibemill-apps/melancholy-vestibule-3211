@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ MindCheck — Shared Accountability</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        .header-bar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .header-bar h1 {
+            font-weight: 600;
+            margin: 0;
+        }
+        .header-bar p {
+            opacity: 0.9;
+            margin: 0.25rem 0 0;
+        }
+        .card-item {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: transform 0.15s ease;
+            margin-bottom: 1rem;
+        }
+        .card-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .card-item .card-body {
+            padding: 1.25rem;
+        }
+        .category-badge {
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 0.2em 0.6em;
+            border-radius: 20px;
+            background: #e9ecef;
+            color: #495057;
+        }
+        .category-medication { background: #cfe2ff; color: #0a58ca; }
+        .category-therapy { background: #f0d6ff; color: #6f42c1; }
+        .category-sleep { background: #d1e7dd; color: #146c43; }
+        .category-journaling { background: #fff3cd; color: #997404; }
+        .category-exercise { background: #d1fae5; color: #0b5e42; }
+        .category-social { background: #fce4ec; color: #b02a37; }
+        .category-nutrition { background: #e8f5e9; color: #2e7d32; }
+        .category-general { background: #f3e5f5; color: #7b1fa2; }
+        .done-true .task-text {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+        .partner-info {
+            background: white;
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .partner-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 0.75rem;
+        }
+        .nudge-badge {
+            background: #fff3cd;
+            color: #997404;
+            font-size: 0.7rem;
+            padding: 0.2em 0.5em;
+            border-radius: 12px;
+        }
+        .filter-bar {
+            margin-bottom: 1.5rem;
+        }
+        .user-switch {
+            background: white;
+            border-radius: 50px;
+            padding: 0.25rem;
+            display: inline-flex;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        }
+        .user-switch .btn {
+            border-radius: 50px;
+            padding: 0.4rem 1.2rem;
+            font-size: 0.9rem;
+        }
+        .user-switch .btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="header-bar text-center">
+        <div class="container">
+            <h1><i class="bi bi-heart-pulse-fill"></i> MindCheck</h1>
+            <p>Shared accountability for mental health routines</p>
+            <div class="d-flex justify-content-center mt-3">
+                <div class="user-switch">
+                    <a href="?user={{ user }}" class="btn btn-sm {% if is_owner %}active{% endif %}">
+                        <i class="bi bi-person"></i> {{ user }}
+                    </a>
+                    <a href="?user={{ partner }}" class="btn btn-sm {% if not is_owner %}active{% endif %}">
+                        <i class="bi bi-person-fill"></i> {{ partner }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" style="max-width: 720px;">
+        <!-- Partner Info -->
+        <div class="partner-info d-flex align-items-center">
+            <div class="partner-avatar">
+                {% if is_owner %}{{ user[0] }}{% else %}{{ partner[0] }}{% endif %}
+            </div>
+            <div>
+                <strong>{% if is_owner %}{{ user }}{% else %}{{ partner }}{% endif %}'s Checklist</strong><br>
+                <small class="text-muted">
+                    {% if is_owner %}
+                        You're viewing your own list. {{ partner }} can see this too.
+                    {% else %}
+                        You're viewing {{ partner }}'s view. Be gentle — no judgment.
+                    {% endif %}
+                </small>
+            </div>
+        </div>
+
+        <!-- Add Form -->
+        <div class="card card-item mb-4">
+            <div class="card-body">
+                <form action="/add" method="POST" class="d-flex gap-2">
+                    <input type="text" name="task" class="form-control" placeholder="Add a new task... (e.g., 'Take medication')" required>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-plus-lg"></i> Add
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Filter -->
+        <div class="filter-bar d-flex justify-content-between align-items-center">
+            <div>
+                <span class="text-muted small">{{ items|length }} tasks</span>
+            </div>
+            <div class="btn-group btn-group-sm" role="group">
+                <a href="?filter=all" class="btn btn-outline-secondary {% if filter_status == 'all' %}active{% endif %}">All</a>
+                <a href="?filter=active" class="btn btn-outline-secondary {% if filter_status == 'active' %}active{% endif %}">Active</a>
+                <a href="?filter=completed" class="btn btn-outline-secondary {% if filter_status == 'completed' %}active{% endif %}">Done</a>
+            </div>
+        </div>
+
+        <!-- Task List -->
+        {% for item in items %}
+        <div class="card card-item done-{{ item.done|lower }}">
+            <div class="card-body">
+                <div class="d-flex align-items-start gap-3">
+                    <!-- Toggle button -->
+                    <form action="/toggle/{{ item.id }}" method="POST" class="mt-1">
+                        <button type="submit" class="btn btn-sm {% if item.done %}btn-success{% else %}btn-outline-secondary{% endif %} rounded-circle" style="width: 32px; height: 32px;">
+                            {% if item.done %}
+                                <i class="bi bi-check-lg"></i>
+                            {% else %}
+                                <i class="bi bi-circle"></i>
+                            {% endif %}
+                        </button>
+                    </form>
+                    <!-- Task content -->
+                    <div class="flex-grow-1">
+                        <div class="task-text fw-medium">{{ item.task }}</div>
+                        <div class="d-flex flex-wrap gap-2 mt-1">
+                            <span class="category-badge category-{{ item.category }}">{{ item.category }}</span>
+                            {% if item.needs_nudge %}
+                                <span class="nudge-badge"><i class="bi bi-bell"></i> needs a nudge?</span>
+                            {% endif %}
+                            {% if item.date_completed %}
+                                <small class="text-muted"><i class="bi bi-check-circle"></i> {{ item.date_completed }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <!-- Actions -->
+                    <div class="d-flex gap-1">
+                        <a href="/edit/{{ item.id }}" class="btn btn-sm btn-outline-secondary" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form action="/delete/{{ item.id }}" method="POST" onsubmit="return confirm('Delete this task?')">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-emoji-neutral" style="font-size: 2rem;"></i>
+            <p class="mt-2">No tasks yet. Add one above!</p>
+        </div>
+        {% endfor %}
+
+        <!-- Footer -->
+        <div class="text-center text-muted small mt-5 mb-4">
+            ✨ Built with care for college students · No streaks, no judgment
+        </div>
+    </div>
+</body>
+</html>
